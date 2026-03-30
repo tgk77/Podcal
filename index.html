@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <title>Podcal ポッドカル v2.5</title>
+    <style>
+        :root {
+            --panel-yellow: #f2c40e; 
+            --panel-black: #0a0a0a;
+            --text-black: #000000;
+        }
+
+        body {
+            background-color: #1a1a1a; 
+            color: var(--text-black);
+            font-family: "Courier New", Courier, monospace; 
+            margin: 0;
+            padding: 10px; /* Reduced for mobile edges */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .main-panel {
+            background-color: var(--panel-yellow);
+            padding: 20px;
+            border: 8px solid var(--panel-black);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 1000px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            box-sizing: border-box;
+        }
+
+        /* HEADER SECTION */
+        .header-module {
+            grid-column: span 4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center; 
+            padding-bottom: 0px;
+        }
+
+        .title-asset {
+            height: 30px; 
+            width: auto;
+            display: block;
+        }
+
+        /* THE BREAK LINE CONTAINER */
+        .break-line-container {
+            grid-column: span 4;
+            position: relative;
+            height: 4px;
+            background-color: var(--panel-black);
+            margin-bottom: 15px;
+            margin-top: 20px; 
+        }
+
+        /* POSITIONED EAR SPY */
+        .ear-spy {
+            position: absolute;
+            bottom: -400%; 
+            left: 60%;
+            transform: translateX(-50%);
+            width: auto;
+            pointer-events: auto; 
+            transition: bottom 0.2s ease-in-out;
+        }
+
+        .ear-spy:hover {
+            bottom: -350%;
+        }
+
+        .ear-spy img {
+            display: block;
+            max-height: 120px;
+        }
+
+        .monitor-display {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        #date-display { font-size: 0.65rem; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        #clock-display { font-weight: bold; font-size: 1.1rem; background: var(--panel-black); color: var(--panel-yellow); padding: 5px 10px; border-radius: 2px; }
+
+        /* GRID LAYOUT FOR MOBILE */
+        @media (max-width: 600px) {
+            .main-panel { grid-template-columns: repeat(2, 1fr); }
+            .header-module { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .monitor-display { align-items: flex-start; }
+            .ear-spy { left: 80%; } /* Move spy away from center on narrow screens */
+        }
+
+        .day-module { border: 2px solid var(--panel-black); padding: 10px; display: flex; flex-direction: column; min-height: 120px; }
+        .module-label { background: var(--panel-black); color: var(--panel-yellow); font-weight: bold; font-size: 0.7rem; padding: 2px 5px; text-transform: uppercase; margin-bottom: 10px; text-align: center; }
+
+        .podcast-entry { display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: var(--text-black); border: 1px solid var(--panel-black); padding: 6px; margin-bottom: 6px; background: rgba(0,0,0,0.08); font-size: 0.75rem; font-weight: bold; }
+        .podcast-entry:hover { background: var(--panel-black); color: var(--panel-yellow); }
+        .del-btn { color: #cc0000; cursor: pointer; font-size: 0.7rem; margin-left: 5px; font-weight: 900; padding: 0 4px; }
+
+        /* CONTROL DECK */
+        .control-deck { background-color: #2a2a2a; border: 4px solid var(--panel-black); padding: 20px; max-width: 1000px; width: 100%; color: var(--panel-yellow); box-sizing: border-box; }
+        .input-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        input, select, button { background: #111; border: 1px solid var(--panel-yellow); color: var(--panel-yellow); padding: 8px; font-family: inherit; font-size: 0.9rem; }
+        button { cursor: pointer; font-weight: bold; background: var(--panel-yellow); color: var(--panel-black); border: 1px solid var(--panel-black); padding: 10px 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="main-panel">
+        <div class="header-module">
+            <img src="title.png" alt="PODCAL" class="title-asset">
+            <div class="monitor-display">
+                <div id="date-display">SYSTEM ONLINE</div>
+                <div id="clock-display">00:00:00 HZ</div>
+            </div>
+        </div>
+
+        <div class="break-line-container">
+            <div class="ear-spy">
+                <img src="podcalimage.png" alt="Ear Spy">
+            </div>
+        </div>
+
+        <div class="day-module" id="mon"><div class="module-label">MON</div></div>
+        <div class="day-module" id="tue"><div class="module-label">TUE</div></div>
+        <div class="day-module" id="wed"><div class="module-label">WED</div></div>
+        <div class="day-module" id="thu"><div class="module-label">THU</div></div>
+        <div class="day-module" id="fri"><div class="module-label">FRI</div></div>
+        <div class="day-module" id="sat"><div class="module-label">SAT</div></div>
+        <div class="day-module" id="sun"><div class="module-label">SUN</div></div>
+        
+        <div class="day-module">
+            <div class="module-label">EXT / INPUT</div>
+            <a href="https://www.youtube.com/podcasts" class="podcast-entry" target="_blank">YOUTUBE</a>
+            <a href="https://www.bbc.co.uk/sounds" class="podcast-entry" target="_blank">BBC SOUNDS</a>
+        </div>
+    </div>
+
+    <div class="control-deck">
+        <div class="input-row">
+            <input type="text" id="podName" placeholder="PODCAST NAME">
+            <input type="text" id="podURL" placeholder="URL">
+            <input type="text" id="podTime" placeholder="TIME">
+            <select id="podDay">
+                <option value="mon">MONDAY</option><option value="tue">TUESDAY</option>
+                <option value="wed">WEDNESDAY</option><option value="thu">THURSDAY</option>
+                <option value="fri">FRIDAY</option><option value="sat">SATURDAY</option>
+                <option value="sun">SUNDAY</option>
+            </select>
+            <button onclick="addPodcast()">Add to System</button>
+        </div>
+    </div>
+
+    <script>
+        function updateMonitor() {
+            const now = new Date();
+            const options = { weekday: 'short', day: 'numeric', month: 'short' };
+            document.getElementById('date-display').innerText = now.toLocaleDateString('en-GB', options).toUpperCase();
+            document.getElementById('clock-display').innerText = now.toLocaleTimeString('en-GB', {hour12:false}) + " HZ";
+        }
+        setInterval(updateMonitor, 1000);
+        updateMonitor();
+
+        function getSavedHash() {
+            try {
+                const hash = window.location.hash.substring(1);
+                return hash ? JSON.parse(decodeURIComponent(hash)) : [];
+            } catch (e) { return []; }
+        }
+
+        function saveHash(data) {
+            window.location.hash = encodeURIComponent(JSON.stringify(data));
+        }
+
+        function loadPodcasts() {
+            const saved = getSavedHash();
+            ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].forEach(day => {
+                const box = document.getElementById(day);
+                if (box) box.innerHTML = `<div class="module-label">${day.toUpperCase()}</div>`;
+            });
+
+            saved.forEach((pod, index) => {
+                const dayBox = document.getElementById(pod.day);
+                if(dayBox) {
+                    const entry = document.createElement('div');
+                    entry.className = 'podcast-entry';
+                    entry.innerHTML = `<a href="${pod.url}" target="_blank" style="text-decoration:none; color:inherit; flex-grow:1;">
+                    <span style="display:block; font-size:0.5rem; border-bottom:1px solid black; margin-bottom:2px;">${pod.time} HZ</span>${pod.name}</a>
+                    <span class="del-btn" onclick="deleteEntry(${index})">[X]</span>`;
+                    dayBox.appendChild(entry);
+                }
+            });
+        }
+
+        function addPodcast() {
+            const name = document.getElementById('podName').value;
+            const url = document.getElementById('podURL').value;
+            const time = document.getElementById('podTime').value;
+            const day = document.getElementById('podDay').value;
+            if(!name || !url) return alert("Missing Data");
+            const saved = getSavedHash();
+            saved.push({ name, url, time, day });
+            saveHash(saved);
+            loadPodcasts();
+        }
+
+        function deleteEntry(index) {
+            const saved = getSavedHash();
+            saved.splice(index, 1);
+            saveHash(saved);
+            loadPodcasts();
+        }
+
+        window.onload = loadPodcasts;
+        window.onhashchange = loadPodcasts;
+    </script>
+</body>
+</html>
